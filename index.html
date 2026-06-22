@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a43">
+  <title>保險主管模式｜客戶需求分析 GEM</title>
+  <style>
+    :root {
+      --navy-950: #071a2c;
+      --navy-900: #102a43;
+      --navy-800: #173f5f;
+      --navy-700: #235b7f;
+      --blue-50: #eef6fb;
+      --gold: #c89b3c;
+      --gold-soft: #fff6df;
+      --ink: #142535;
+      --muted: #607386;
+      --line: #dce6ed;
+      --surface: #ffffff;
+      --bg: #f3f7fa;
+      --danger: #be3a3a;
+      --shadow: 0 10px 30px rgba(16, 42, 67, .08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", sans-serif;
+      line-height: 1.65;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 30px 20px 86px;
+      color: white;
+      background:
+        radial-gradient(circle at 92% 12%, rgba(200,155,60,.24), transparent 30%),
+        linear-gradient(145deg, var(--navy-950), var(--navy-800));
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      right: -90px;
+      bottom: -140px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 50%;
+      box-shadow: 0 0 0 34px rgba(255,255,255,.025), 0 0 0 68px rgba(255,255,255,.02);
+    }
+    .hero-inner, .container { width: min(100%, 1040px); margin: auto; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 12px;
+      color: #f5d995;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .14em;
+    }
+    .eyebrow::before { content: ""; width: 22px; height: 2px; background: var(--gold); }
+    h1 { margin: 0; font-size: clamp(28px, 6vw, 44px); line-height: 1.25; letter-spacing: -.03em; }
+    .hero p { max-width: 650px; margin: 14px 0 0; color: #d9e7f0; font-size: 15px; }
+    .privacy-note { display: flex; gap: 8px; align-items: center; margin-top: 16px; color: #bcd2df; font-size: 12px; }
+    .privacy-note svg { flex: 0 0 auto; }
+
+    .container { position: relative; z-index: 2; padding: 0 16px 56px; }
+    .form-card {
+      margin-top: -55px;
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid rgba(220,230,237,.8);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+    }
+    .section-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .section-heading h2 { margin: 0; color: var(--navy-900); font-size: 21px; }
+    .section-heading p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+    .sample-btn {
+      flex: 0 0 auto;
+      padding: 9px 13px;
+      color: var(--navy-900);
+      background: var(--gold-soft);
+      border: 1px solid #eed89f;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .field label { display: block; margin-bottom: 6px; color: var(--navy-900); font-size: 13px; font-weight: 800; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      color: var(--ink);
+      background: #fbfdfe;
+      border: 1px solid #cfdce4;
+      border-radius: 11px;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+    .field input, .field select { min-height: 47px; padding: 10px 12px; }
+    .field textarea { min-height: 146px; padding: 12px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      background: white;
+      border-color: var(--navy-700);
+      box-shadow: 0 0 0 3px rgba(35,91,127,.12);
+    }
+    .field input::placeholder, .field textarea::placeholder { color: #9baab5; }
+    .full { grid-column: 1 / -1; }
+    .actions { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 18px; }
+    .primary-btn, .secondary-btn, .copy-btn {
+      min-height: 51px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 900;
+      border: 0;
+    }
+    .primary-btn {
+      color: white;
+      background: linear-gradient(135deg, var(--navy-900), var(--navy-700));
+      box-shadow: 0 9px 18px rgba(16,42,67,.2);
+    }
+    .primary-btn:hover { transform: translateY(-1px); }
+    .secondary-btn { color: var(--muted); background: #eef3f6; }
+
+    #results { display: none; margin-top: 26px; }
+    #results.visible { display: block; animation: reveal .45s ease both; }
+    @keyframes reveal { from { opacity: 0; transform: translateY(12px); } }
+    .result-header {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      margin-bottom: 16px;
+      padding: 18px;
+      color: white;
+      background: linear-gradient(135deg, var(--navy-950), var(--navy-800));
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+    .result-header h2 { margin: 0; font-size: 22px; }
+    .result-header p { margin: 3px 0 0; color: #c7d9e5; font-size: 13px; }
+    .copy-btn { color: var(--navy-900); background: #f2d485; }
+    .notice {
+      display: none;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      color: #6b4b09;
+      background: var(--gold-soft);
+      border: 1px solid #ecd189;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .notice.show { display: block; }
+    .results-grid { display: grid; gap: 14px; }
+    .analysis-card {
+      overflow: hidden;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      box-shadow: 0 5px 18px rgba(16,42,67,.045);
+    }
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 0;
+      padding: 15px 17px;
+      color: var(--navy-900);
+      background: linear-gradient(90deg, #f7fafc, white);
+      border-bottom: 1px solid var(--line);
+      font-size: 17px;
+    }
+    .step {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      color: white;
+      background: var(--navy-800);
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .card-body { padding: 17px; }
+    .subsection + .subsection { margin-top: 20px; padding-top: 18px; border-top: 1px dashed var(--line); }
+    .subsection h4 { margin: 0 0 9px; color: var(--navy-800); font-size: 15px; }
+    .data-row { display: grid; grid-template-columns: 92px 1fr; gap: 8px; margin: 7px 0; font-size: 14px; }
+    .data-row strong { color: var(--muted); font-weight: 700; }
+    .data-row span { color: var(--ink); font-weight: 700; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag {
+      padding: 6px 10px;
+      color: var(--navy-800);
+      background: var(--blue-50);
+      border: 1px solid #d4e7f2;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .question-list, .rank-list { margin: 0; padding-left: 22px; }
+    .question-list li, .rank-list li { margin: 8px 0; padding-left: 3px; }
+    .pain-grid, .tool-grid { display: grid; gap: 10px; }
+    .pain-item, .tool-item {
+      padding: 14px;
+      background: #f8fbfc;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--gold);
+      border-radius: 11px;
+    }
+    .pain-item h4, .tool-item h4 { margin: 0 0 8px; color: var(--navy-900); }
+    .pain-item p, .tool-item p, .paragraph { margin: 5px 0; font-size: 14px; }
+    .pain-item b { color: var(--muted); }
+    .goal-grid { display: grid; gap: 9px; }
+    .goal {
+      padding: 12px;
+      background: #f8fbfc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .goal b { display: block; margin-bottom: 3px; color: var(--navy-800); }
+    .temperature {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 9px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-weight: 900;
+    }
+    .temp-cold { color: #1769aa; background: #e5f2ff; }
+    .temp-warm { color: #8a6700; background: #fff4c9; }
+    .temp-hot { color: #b45000; background: #ffe6d2; }
+    .temp-ready { color: #ad2626; background: #ffe0e0; }
+    .probability-track { height: 10px; overflow: hidden; margin: 9px 0 6px; background: #e8eef2; border-radius: 99px; }
+    .probability-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), #df6c3d); border-radius: inherit; transition: width .8s ease; }
+    .summary-card { border-color: #dfc477; }
+    .summary-card .card-title { color: #fff; background: linear-gradient(135deg, var(--navy-900), var(--navy-700)); border: 0; }
+    .summary-list { display: grid; gap: 12px; }
+    .summary-item { padding-bottom: 11px; border-bottom: 1px solid var(--line); }
+    .summary-item:last-child { padding: 0; border: 0; }
+    .summary-item b { display: block; margin-bottom: 3px; color: var(--gold); font-size: 13px; letter-spacing: .04em; }
+    .summary-item span { font-weight: 700; }
+    .footer { padding: 25px 16px; color: #7990a0; text-align: center; font-size: 12px; }
+    .toast {
+      position: fixed;
+      z-index: 50;
+      left: 50%;
+      bottom: 22px;
+      transform: translate(-50%, 18px);
+      padding: 10px 16px;
+      color: white;
+      background: var(--navy-950);
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: .25s;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (min-width: 640px) {
+      .hero { padding: 52px 28px 106px; }
+      .container { padding-inline: 24px; }
+      .form-card { padding: 27px; }
+      .form-grid { grid-template-columns: repeat(2, 1fr); }
+      .actions { grid-template-columns: 2fr 1fr; }
+      .result-header { flex-direction: row; align-items: center; justify-content: space-between; }
+      .pain-grid { grid-template-columns: repeat(3, 1fr); }
+      .tool-grid, .goal-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (min-width: 920px) {
+      .form-grid { grid-template-columns: repeat(3, 1fr); }
+      .results-grid { grid-template-columns: repeat(2, 1fr); align-items: start; }
+      .wide { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="eyebrow">POST-VISIT COACH</div>
+      <h1>保險主管模式<br>客戶需求分析 GEM</h1>
+      <p>貼上客戶資料與拜訪內容，快速整理需求、風險缺口與下一次拜訪策略。</p>
+      <div class="privacy-note">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 10V8a5 5 0 0110 0v2m-9 0h8a2 2 0 012 2v7H6v-7a2 2 0 012-2z" stroke="currentColor" stroke-width="2"/></svg>
+        所有資料僅在此裝置分析，不會上傳或儲存
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="form-card" aria-labelledby="input-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="input-title">拜訪資料</h2>
+          <p>資料越完整，主管分析越精準</p>
+        </div>
+        <button type="button" class="sample-btn" id="sampleBtn">填入範例</button>
+      </div>
+
+      <form id="clientForm">
+        <div class="form-grid">
+          <div class="field"><label for="name">姓名</label><input id="name" name="name" placeholder="例：王先生"></div>
+          <div class="field"><label for="gender">性別</label><select id="gender" name="gender"><option value="">請選擇</option><option>男</option><option>女</option><option>其他／不透露</option></select></div>
+          <div class="field"><label for="age">年齡</label><input id="age" name="age" type="number" min="0" max="120" inputmode="numeric" placeholder="例：38"></div>
+          <div class="field"><label for="occupation">職業</label><input id="occupation" name="occupation" placeholder="例：台電工程師"></div>
+          <div class="field"><label for="marital">婚姻狀況</label><select id="marital" name="marital"><option value="">請選擇</option><option>單身</option><option>已婚</option><option>離婚</option><option>喪偶</option><option>其他</option></select></div>
+          <div class="field"><label for="children">子女人數</label><input id="children" name="children" type="number" min="0" max="20" inputmode="numeric" placeholder="例：2"></div>
+          <div class="field"><label for="workIncome">工作收入</label><input id="workIncome" name="workIncome" placeholder="例：月薪 8 萬"></div>
+          <div class="field"><label for="investmentIncome">投資收入</label><input id="investmentIncome" name="investmentIncome" placeholder="例：每月 5,000"></div>
+          <div class="field"><label for="mortgage">房貸</label><input id="mortgage" name="mortgage" placeholder="例：每月 2 萬／無"></div>
+          <div class="field"><label for="carLoan">車貸</label><input id="carLoan" name="carLoan" placeholder="例：每月 8,000／無"></div>
+          <div class="field"><label for="expenses">家庭支出</label><input id="expenses" name="expenses" placeholder="例：每月 4 萬"></div>
+          <div class="field"><label for="insurance">目前保險</label><input id="insurance" name="insurance" placeholder="例：公司團保、醫療險"></div>
+          <div class="field full"><label for="visit">拜訪內容</label><textarea id="visit" name="visit" placeholder="請貼上這次拜訪的談話重點、客戶在意的事情、顧慮或反應…"></textarea></div>
+        </div>
+        <div class="actions">
+          <button type="submit" class="primary-btn">產生主管分析</button>
+          <button type="button" class="secondary-btn" id="clearBtn">清除重填</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="results" aria-live="polite">
+      <div class="result-header">
+        <div>
+          <h2 id="resultTitle">主管分析報告</h2>
+          <p id="resultMeta">根據本次拜訪資料產生</p>
+        </div>
+        <button type="button" class="copy-btn" id="copyBtn">一鍵複製分析結果</button>
+      </div>
+      <div class="notice" id="insufficientNotice">目前資訊不足，建議下次補問。以下分析先依現有內容推估。</div>
+      <div class="results-grid" id="resultsGrid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">此工具提供需求分析與拜訪輔助，不構成商品推薦或財務建議。</footer>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const $ = (selector) => document.querySelector(selector);
+    const form = $("#clientForm");
+    const results = $("#results");
+    const resultsGrid = $("#resultsGrid");
+
+    const labels = {
+      name: "姓名", gender: "性別", age: "年齡", occupation: "職業", marital: "婚姻狀況",
+      children: "子女人數", workIncome: "工作收入", investmentIncome: "投資收入",
+      mortgage: "房貸", carLoan: "車貸", expenses: "家庭支出", insurance: "目前保險", visit: "拜訪內容"
+    };
+
+    function getData() {
+      return Object.fromEntries(new FormData(form).entries());
+    }
+
+    function numberFromText(text = "") {
+      const normalized = String(text).replace(/,/g, "").replace(/，/g, "");
+      const match = normalized.match(/(\d+(?:\.\d+)?)/);
+      if (!match) return 0;
+      let value = Number(match[1]);
+      if (/萬/.test(normalized)) value *= 10000;
+      if (/年薪|每年|年收入/.test(normalized)) value /= 12;
+      return value;
+    }
+
+    function has(text, words) {
+      return words.some(word => String(text || "").includes(word));
+    }
+
+    function nonEmptyCount(data) {
+      return Object.values(data).filter(value => String(value).trim()).length;
+    }
+
+    function escapeHtml(value = "") {
+      return String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" }[char]));
+    }
+
+    function analyze(data) {
+      const age = Number(data.age) || 0;
+      const children = Number(data.children) || 0;
+      const combined = Object.values(data).join(" ");
+      const visit = data.visit || "";
+      const income = numberFromText(data.workIncome) + numberFromText(data.investmentIncome);
+      const debt = numberFromText(data.mortgage) + numberFromText(data.carLoan);
+      const expenses = numberFromText(data.expenses);
+      const knownOutflow = debt + expenses;
+      const completeness = nonEmptyCount(data);
+
+      let stage = "財富累積";
+      let stageReason = "目前資料顯示客戶正處於工作與資產累積階段，應先確認家庭責任與中長期目標。";
+      if (age >= 55 || has(combined, ["退休", "養老"])) {
+        stage = "退休規劃";
+        stageReason = "年齡或談話內容已出現退休議題，重點會從收入累積轉向退休現金流與照護安排。";
+      } else if (children > 0 || has(combined, ["小孩", "孩子", "教育費", "育兒"])) {
+        stage = children >= 2 || age >= 40 ? "家庭成長" : "育兒";
+        stageReason = `已有 ${children || "未確認人數的"} 名子女或明確談到孩子責任，家庭支出、教育準備與收入中斷風險是現階段核心。`;
+      } else if (data.marital === "已婚" || has(combined, ["新婚", "結婚"])) {
+        stage = "新婚";
+        stageReason = "已進入婚姻階段，接下來常見議題是共同財務、購屋與未來家庭責任。";
+      } else if (data.marital === "單身" || (age && age < 32)) {
+        stage = "單身";
+        stageReason = "目前家庭責任相對單純，適合先建立緊急預備金、基本保障與規律累積習慣。";
+      }
+
+      let incomeLevel = "中";
+      if (income && income < 45000) incomeLevel = "低";
+      if (income >= 100000) incomeLevel = "高";
+      const surplus = income ? income - knownOutflow : 0;
+      let cashFlow = "穩定";
+      if (!income || (knownOutflow && surplus / income < .15)) cashFlow = "保守";
+      if (income && surplus / income > .4) cashFlow = "充裕";
+      const financeReason = income
+        ? `可辨識月收入約 ${Math.round(income).toLocaleString()} 元，已知固定支出與貸款約 ${Math.round(knownOutflow).toLocaleString()} 元；${expenses ? `推估每月剩餘約 ${Math.round(Math.max(surplus, 0)).toLocaleString()} 元` : `扣除已知貸款後約有 ${Math.round(Math.max(surplus, 0)).toLocaleString()} 元，但家庭支出未填，尚不能視為實際結餘`}。`
+        : "收入或支出缺少可計算金額，目前只能保守判斷，需先補齊每月現金流。";
+
+      const missingMap = [
+        ["房貸餘額與年限", !data.mortgage],
+        ["子女年齡與教育金規劃", children > 0 && !has(combined, ["教育金", "學費", "教育基金"])],
+        ["退休規劃與預計退休年齡", !has(combined, ["退休", "養老"])],
+        ["公司團保內容", !has(combined, ["團保", "公司保險"])],
+        ["緊急預備金與儲蓄習慣", !has(combined, ["預備金", "存款", "儲蓄", "每月存"])],
+        ["投資習慣與可承受波動", !data.investmentIncome && !has(combined, ["投資", "股票", "基金", "ETF"])],
+        ["健康狀況與長照需求", !has(combined, ["健康", "疾病", "長照", "住院"])],
+        ["父母照護責任", !has(combined, ["父母", "爸媽", "照顧長輩"])],
+        ["創業或轉職計畫", !has(combined, ["創業", "轉職", "換工作"])],
+        ["資產傳承與受益安排", !has(combined, ["傳承", "遺產", "受益人"])]
+      ];
+      const missing = missingMap.filter(item => item[1]).map(item => item[0]);
+
+      const questionPool = [
+        children > 0 ? "孩子現在各幾歲？未來教育費最擔心哪一個階段？" : "未來有成家或生小孩的規劃嗎？",
+        "你們家目前大約準備了幾個月的緊急預備金？",
+        data.insurance ? "現在這些保障，你自己最清楚的是哪一部分？哪一部分不太確定？" : "目前自己買的保險和公司團保，大概有哪些內容？",
+        data.mortgage ? "房貸還有多少餘額、要繳幾年？如果收入中斷會有壓力嗎？" : "目前有房貸，或未來幾年有買房打算嗎？",
+        "公司有團保嗎？離職或退休後還能保留哪些保障？",
+        "每個月扣掉固定支出後，大約能穩定留下多少錢？",
+        "現在有固定存錢或投資的習慣嗎？最在意安全還是成長？",
+        "如果三到六個月不能工作，家裡的支出會怎麼安排？",
+        "父母目前需要你負擔生活費或醫療照顧嗎？",
+        age >= 45 ? "你希望幾歲退休？退休後每月希望有多少生活費？" : "你理想中的退休生活是幾歲開始？現在有特別準備嗎？",
+        "最近一次做保單整理是什麼時候？有沒有重複或看不懂的地方？",
+        "健康方面有沒有家族病史，或你自己特別擔心的風險？",
+        "未來三到五年，有沒有買房、換車、創業或其他大筆支出？",
+        "如果只能先解決一件財務上的擔心，你最想先處理哪一件？"
+      ];
+      const questions = [...new Set(questionPool)].slice(0, 10);
+
+      const painCandidates = [];
+      function addPain(title, score, reason, impact, risk, approach) {
+        painCandidates.push({ title, score, reason, impact, risk, approach });
+      }
+      addPain("家庭責任與收入中斷", (children * 2) + (data.marital === "已婚" ? 2 : 0) + (data.mortgage ? 2 : 0) + (has(visit, ["壓力", "負擔"]) ? 2 : 0),
+        "家庭支出與貸款仰賴主要工作收入，一旦收入暫停，責任不會跟著停止。",
+        "現金流可能很快吃緊，影響房貸、生活費與孩子安排。",
+        "長時間無法工作時，家庭可能被迫動用存款或中斷既定目標。",
+        "先問『如果收入停六個月，家裡哪一筆最不能停？』從家庭責任談，不先談商品。");
+      addPain("子女教育準備", (children * 3) + (has(visit, ["教育", "學費", "孩子", "小孩"]) ? 5 : 0),
+        "已有子女且談話中出現教育費或不想造成孩子負擔的擔心。",
+        "教育支出會與房貸、退休準備同時發生，容易彼此排擠。",
+        "若沒有提早拆解金額與時間，未來可能臨時借貸或犧牲退休金。",
+        "先把孩子年齡、目標學校與準備年限算清楚，讓壓力變成可處理的數字。");
+      addPain("退休現金流", (age >= 45 ? 5 : age >= 35 ? 3 : 1) + (has(visit, ["退休", "未來", "老了"]) ? 4 : 0),
+        "目前收入多半優先支應眼前家庭責任，退休準備容易被延後。",
+        "越晚開始，需要的每月準備額通常越高。",
+        "退休後若現金流不足，可能依賴子女或降低生活品質。",
+        "先了解想幾歲退休、每月生活費，再算現況差距，不急著談解法。");
+      addPain("醫療與健康風險", (!data.insurance ? 4 : 2) + (has(visit, ["健康", "住院", "疾病", "醫療"]) ? 5 : 0),
+        data.insurance ? "雖有提到目前保障，但內容與額度尚未確認。" : "目前保障內容不明，無法判斷醫療與重大風險是否有缺口。",
+        "突發醫療支出可能侵蝕緊急預備金與長期目標。",
+        "若保障範圍不足，家庭需自行承擔治療與收入中斷的雙重壓力。",
+        "用保障檢測表先盤點現況，讓客戶自己看見缺口，不用先談增加什麼。");
+      addPain("負債與現金流", (data.mortgage ? 4 : 0) + (data.carLoan ? 2 : 0) + (cashFlow === "保守" ? 4 : 0),
+        "固定貸款與家庭支出壓縮每月可運用資金。",
+        "遇到突發支出時，容易動用信用或中斷儲蓄。",
+        "利率、失業或重大支出都可能讓負擔快速升高。",
+        "先整理每月必要支出與可調整支出，找出客戶舒服且能持續的準備空間。");
+      const pains = painCandidates.sort((a,b) => b.score - a.score).slice(0,3);
+
+      const needs = [
+        { name:"醫療保障", score: (!data.insurance ? 6 : 2) + (has(combined, ["醫療","健康","疾病","住院"]) ? 4 : 0), reason:"先確認現有醫療與自費風險是否有落差，避免突發支出打亂家庭計畫。" },
+        { name:"意外與收入中斷保障", score: 3 + (data.occupation ? 1 : 0) + (children ? 3 : 0) + (debt ? 2 : 0), reason:"有工作收入與家庭責任時，不能工作帶來的影響通常比單次支出更大。" },
+        { name:"重大疾病風險準備", score: 3 + (children ? 2 : 0) + (!data.insurance ? 2 : 0), reason:"需兼顧治療費與休養期間的生活現金流，適合列入保障盤點。" },
+        { name:"退休規劃", score: Math.max(1, Math.floor(age/10)) + (has(combined, ["退休","未來","老了"]) ? 4 : 0), reason:"退休準備需要時間累積，應與眼前家庭目標一起分配，不宜一直延後。" },
+        { name:"教育基金", score: children * 3 + (has(combined, ["教育","學費","孩子","小孩"]) ? 6 : 0), reason:"已有子女或明確教育焦慮，適合先把時間、金額與每月準備額具體化。" },
+        { name:"資產累積", score: (cashFlow === "充裕" ? 6 : cashFlow === "穩定" ? 3 : 1) + (has(combined, ["存錢","投資","資產"]) ? 3 : 0), reason:"若現金流允許，可建立有紀律的中長期累積方向，但應先保留預備金。" },
+        { name:"多元幣別資產配置", score: (incomeLevel === "高" ? 5 : 1) + (has(combined, ["美元","海外","外幣"]) ? 4 : 0), reason:"適合在基本責任已盤點後，再評估幣別分散、用途與風險承受度。" },
+        { name:"資產傳承", score: (age >= 50 ? 5 : 1) + (has(combined, ["傳承","遺產","受益"]) ? 5 : 0), reason:"需先確認資產規模、家庭成員與受益安排，再討論傳承方向。" }
+      ].sort((a,b) => b.score - a.score);
+
+      const goals = {
+        short: children ? "完成家庭現金流、現有保障與教育準備盤點，先補最急迫的責任缺口。" : "建立緊急預備金與基礎風險盤點，確認每月可穩定準備的金額。",
+        mid: children ? "建立孩子教育金的固定準備節奏，同時降低房貸與收入中斷造成的衝擊。" : "完成購屋、成家或資產累積的階段性準備，讓現金流保持彈性。",
+        long: age >= 50 ? "建立可預期的退休現金流與照護安排，降低對子女的依賴。" : "兼顧退休生活與家庭長期責任，讓未來不必為單一大筆支出犧牲其他目標。",
+        desire: has(visit, ["孩子", "小孩", "教育"]) ? "把孩子照顧好，同時不要讓家庭因教育費失去生活品質。" : has(visit, ["退休"]) ? "退休後仍保有穩定、可自主的生活。" : "讓家庭財務更穩定，未來重要選擇不被金錢限制。",
+        fear: has(visit, ["負擔", "壓力"]) ? "突發事件讓目前可控的壓力失衡，最後把負擔留給家人。" : "失去工作收入、健康或累積多年的生活穩定。"
+      };
+
+      let mode = "理性型";
+      if (has(visit, ["覺得", "希望", "擔心", "壓力", "孩子", "家人"])) mode = "感性型";
+      if (has(visit, ["多少", "報酬", "利率", "數字", "比較"])) mode = "數據型";
+      if (has(visit, ["朋友", "同事", "案例", "聽說"])) mode = "故事型";
+      const topNeed = needs[0].name;
+      const strategy = {
+        mode,
+        topic: children ? "從孩子未來的重要支出與家庭收入不能中斷談起。" : age >= 50 ? "從理想退休生活與目前準備差距談起。" : "從客戶最在意的生活目標與突發狀況承受力談起。",
+        script: `可以這樣問：「你剛剛提到${children ? "孩子未來的安排" : "希望生活更穩定"}，如果我們先不談任何方案，我想先幫你把目前準備到哪裡、還差多少整理清楚，你覺得可以嗎？」`,
+        nextVisit: `帶一份${children ? "教育金試算與家庭責任缺口" : age >= 50 ? "退休金試算與現金流盤點" : "家庭責任缺口與保障檢測"}，先核對資料，再讓客戶親自選出最想優先處理的一項。`
+      };
+
+      const toolOptions = [
+        { name:"教育金試算表", score: children * 4 + (has(combined, ["教育","孩子","小孩","學費"]) ? 6 : 0), reason:"把孩子年齡、準備年限與目標費用換算成每月可執行金額。" },
+        { name:"家庭責任缺口表", score: (children ? 5 : 2) + (debt ? 4 : 0), reason:"一次看清楚收入中斷時，家庭生活、貸款與扶養責任還差多少。" },
+        { name:"保單健診工具", score: !data.insurance ? 6 : 4, reason:"先盤點已有保障、重複與空白處，避免在不了解現況時做判斷。" },
+        { name:"醫療保障檢測表", score: !data.insurance ? 5 : 2, reason:"用常見醫療情境檢查自費與收入中斷風險，讓缺口具體可見。" },
+        { name:"退休金試算表", score: Math.floor(age/10) + (has(combined, ["退休","養老"]) ? 6 : 0), reason:"把退休年齡、生活費與現有準備轉成明確差距。" },
+        { name:"房貸風險試算表", score: data.mortgage ? 7 : 0, reason:"確認房貸年限、餘額與收入中斷時的還款承受度。" },
+        { name:"資產配置分析表", score: incomeLevel === "高" || data.investmentIncome ? 5 : 1, reason:"釐清短中長期資金用途，避免投資與家庭目標混在一起。" },
+        { name:"長照風險評估表", score: age >= 50 || has(combined, ["長照","父母","照顧"]) ? 6 : 1, reason:"盤點未來照護責任、可能時間與家庭分工。" }
+      ].sort((a,b) => b.score - a.score).slice(0,3);
+
+      let probability = 25 + completeness * 2;
+      if (visit.length > 25) probability += 10;
+      if (has(visit, ["希望", "擔心", "壓力", "想要", "需要"])) probability += 10;
+      if (has(visit, ["下次", "試算", "了解", "考慮", "預算"])) probability += 8;
+      if (children > 0 && has(visit, ["教育", "學費", "孩子", "小孩"])) probability += 7;
+      if (data.insurance) probability += 3;
+      probability = Math.max(15, Math.min(92, probability));
+      let temperature = "🔵 冷客戶", tempClass = "temp-cold";
+      if (probability >= 45) { temperature = "🟡 溫客戶"; tempClass = "temp-warm"; }
+      if (probability >= 68) { temperature = "🟠 熱客戶"; tempClass = "temp-hot"; }
+      if (probability >= 84) { temperature = "🔴 即將成交"; tempClass = "temp-ready"; }
+      const probabilityReason = `資料完整度約 ${Math.round(completeness / 13 * 100)}%，${visit.length > 25 ? "痛點描述具體" : "拜訪內容仍偏少"}，${has(visit, ["希望","擔心","壓力","需要"]) ? "且客戶已表達情緒或需求訊號" : "目前尚未看到強烈急迫訊號"}。成交率代表下次推進機會，不代表應立即成交。`;
+
+      const summary = {
+        client: `${data.name || "這位客戶"}是處於「${stage}」階段、財務能力${incomeLevel}、現金流${cashFlow}的客戶，目前最值得優先釐清的是${pains[0].title}。`,
+        bestEntry: strategy.topic,
+        bestTool: toolOptions[0].name,
+        nextAction: `下次先補齊「${missing.slice(0,3).join("、") || "現金流與保障內容"}」，再用${toolOptions[0].name}共同試算，讓客戶自己確認優先順序。`,
+        advice: children
+          ? "先別急著談保險。從孩子未來哪一筆錢最讓他有壓力開始，把教育費、房貸和家庭收入責任算清楚。客戶看到差距後，再問他想先處理哪一塊，成交會自然很多。"
+          : "下一次的目標不是講完整套內容，而是讓客戶確認一個最在意的缺口。先問、再算、最後才談方向；一次只推進一個決定，客戶比較不會有壓力。"
+      };
+
+      return { stage, stageReason, incomeLevel, cashFlow, financeReason, missing, questions, pains, needs, goals, strategy, toolOptions, probability, temperature, tempClass, probabilityReason, summary, completeness, topNeed };
+    }
+
+    function row(label, value) {
+      return `<div class="data-row"><strong>${escapeHtml(label)}</strong><span>${escapeHtml(value)}</span></div>`;
+    }
+
+    function render(data, a) {
+      $("#resultTitle").textContent = `${data.name || "客戶"}｜主管分析報告`;
+      $("#resultMeta").textContent = `依 ${a.completeness} / 13 項資料與本次拜訪內容推估`;
+      $("#insufficientNotice").classList.toggle("show", a.completeness < 8 || !data.visit);
+
+      resultsGrid.innerHTML = `
+        <article class="analysis-card">
+          <h3 class="card-title"><span class="step">1</span>客戶輪廓分析</h3>
+          <div class="card-body">
+            <div class="subsection"><h4>A. 人生階段</h4>${row("人生階段", a.stage)}${row("判斷原因", a.stageReason)}</div>
+            <div class="subsection"><h4>B. 財務能力</h4>${row("收入等級", a.incomeLevel)}${row("現金流", a.cashFlow)}${row("判斷原因", a.financeReason)}</div>
+          </div>
+        </article>
+
+        <article class="analysis-card">
+          <h3 class="card-title"><span class="step">2</span>重點資訊挖掘</h3>
+          <div class="card-body">
+            <div class="subsection"><h4>目前缺少的重要資訊</h4><div class="tags">${a.missing.length ? a.missing.map(x => `<span class="tag">${escapeHtml(x)}</span>`).join("") : `<span class="tag">目前資料已具備初步分析條件</span>`}</div></div>
+            <div class="subsection"><h4>下次必問問題</h4><ol class="question-list">${a.questions.map(q => `<li>${escapeHtml(q)}</li>`).join("")}</ol></div>
+          </div>
+        </article>
+
+        <article class="analysis-card wide">
+          <h3 class="card-title"><span class="step">3</span>三大痛點分析</h3>
+          <div class="card-body pain-grid">${a.pains.map((p, i) => `
+            <div class="pain-item">
+              <h4>痛點${["一","二","三"][i]}：${escapeHtml(p.title)}</h4>
+              <p><b>原因：</b>${escapeHtml(p.reason)}</p>
+              <p><b>影響：</b>${escapeHtml(p.impact)}</p>
+              <p><b>未來風險：</b>${escapeHtml(p.risk)}</p>
+              <p><b>建議切入：</b>${escapeHtml(p.approach)}</p>
+            </div>`).join("")}
+          </div>
+        </article>
+
+        <article class="analysis-card">
+          <h3 class="card-title"><span class="step">4</span>需求分析</h3>
+          <div class="card-body">
+            <p class="paragraph">依客戶資料推估的需求方向排序（不代表商品推薦）：</p>
+            <ol class="rank-list">${a.needs.map(n => `<li><strong>${escapeHtml(n.name)}</strong><br><span>${escapeHtml(n.reason)}</span></li>`).join("")}</ol>
+          </div>
+        </article>
+
+        <article class="analysis-card">
+          <h3 class="card-title"><span class="step">5</span>目標設定</h3>
+          <div class="card-body">
+            <div class="goal-grid">
+              <div class="goal"><b>短期｜1 年內</b>${escapeHtml(a.goals.short)}</div>
+              <div class="goal"><b>中期｜3～5 年</b>${escapeHtml(a.goals.mid)}</div>
+              <div class="goal"><b>長期｜10 年以上</b>${escapeHtml(a.goals.long)}</div>
+            </div>
+            <div class="subsection">${row("最想達成", a.goals.desire)}${row("最怕失去", a.goals.fear)}</div>
+          </div>
+        </article>
+
+        <article class="analysis-card">
+          <h3 class="card-title"><span class="step">6</span>成交策略建議</h3>
+          <div class="card-body">
+            ${row("成交模式", a.strategy.mode)}
+            ${row("切入話題", a.strategy.topic)}
+            ${row("話術方向", a.strategy.script)}
+            ${row("下次拜訪", a.strategy.nextVisit)}
+          </div>
+        </article>
+
+        <article class="analysis-card">
+          <h3 class="card-title"><span class="step">7</span>工具推薦</h3>
+          <div class="card-body tool-grid">${a.toolOptions.map((tool, i) => `
+            <div class="tool-item"><h4>建議工具${["一","二","三"][i]}：${escapeHtml(tool.name)}</h4><p>${escapeHtml(tool.reason)}</p></div>
+          `).join("")}</div>
+        </article>
+
+        <article class="analysis-card">
+          <h3 class="card-title"><span class="step">8</span>成交機率評估</h3>
+          <div class="card-body">
+            <div class="temperature ${a.tempClass}">${a.temperature}</div>
+            ${row("成交機率", `${a.probability}%`)}
+            <div class="probability-track"><div class="probability-fill" style="width:${a.probability}%"></div></div>
+            <p class="paragraph">${escapeHtml(a.probabilityReason)}</p>
+          </div>
+        </article>
+
+        <article class="analysis-card summary-card">
+          <h3 class="card-title"><span class="step">✓</span>主管總結</h3>
+          <div class="card-body summary-list">
+            <div class="summary-item"><b>客戶總結</b><span>${escapeHtml(a.summary.client)}</span></div>
+            <div class="summary-item"><b>最佳切入點</b><span>${escapeHtml(a.summary.bestEntry)}</span></div>
+            <div class="summary-item"><b>最佳工具</b><span>${escapeHtml(a.summary.bestTool)}</span></div>
+            <div class="summary-item"><b>最佳下一步行動</b><span>${escapeHtml(a.summary.nextAction)}</span></div>
+            <div class="summary-item"><b>預估成交率</b><span>${a.probability}%</span></div>
+            <div class="summary-item"><b>主管建議</b><span>${escapeHtml(a.summary.advice)}</span></div>
+          </div>
+        </article>`;
+
+      results.classList.add("visible");
+      results.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function buildCopyText(data, a) {
+      return `【${data.name || "客戶"}｜主管分析報告】
+
+【第一步：客戶輪廓分析】
+人生階段：${a.stage}
+判斷原因：${a.stageReason}
+收入等級：${a.incomeLevel}
+現金流狀況：${a.cashFlow}
+判斷原因：${a.financeReason}
+
+【目前缺少的重要資訊】
+${a.missing.map(x => `・${x}`).join("\n") || "目前資料已具備初步分析條件"}
+
+【下次必問問題】
+${a.questions.map((q,i) => `${i+1}. ${q}`).join("\n")}
+
+【三大痛點】
+${a.pains.map((p,i) => `痛點${i+1}：${p.title}
+原因：${p.reason}
+影響：${p.impact}
+未來風險：${p.risk}
+建議切入：${p.approach}`).join("\n\n")}
+
+【需求排序】
+${a.needs.map((n,i) => `${i+1}. ${n.name}：${n.reason}`).join("\n")}
+
+【目標設定】
+短期：${a.goals.short}
+中期：${a.goals.mid}
+長期：${a.goals.long}
+客戶最想達成：${a.goals.desire}
+客戶最害怕失去：${a.goals.fear}
+
+【成交策略】
+成交模式：${a.strategy.mode}
+切入話題：${a.strategy.topic}
+話術方向：${a.strategy.script}
+下次拜訪：${a.strategy.nextVisit}
+
+【建議工具】
+${a.toolOptions.map((t,i) => `${i+1}. ${t.name}：${t.reason}`).join("\n")}
+
+【成交機率】
+成交溫度：${a.temperature}
+成交機率：${a.probability}%
+原因：${a.probabilityReason}
+
+【主管總結】
+客戶總結：${a.summary.client}
+最佳切入點：${a.summary.bestEntry}
+最佳工具：${a.summary.bestTool}
+最佳下一步行動：${a.summary.nextAction}
+預估成交率：${a.probability}%
+主管建議：${a.summary.advice}`;
+    }
+
+    function showToast(message) {
+      const toast = $("#toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    let latestAnalysis = null;
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const data = getData();
+      if (!data.visit && nonEmptyCount(data) < 3) {
+        showToast("請至少填寫基本資料或拜訪內容");
+        $("#visit").focus();
+        return;
+      }
+      latestAnalysis = { data, analysis: analyze(data) };
+      render(data, latestAnalysis.analysis);
+    });
+
+    $("#sampleBtn").addEventListener("click", () => {
+      const sample = {
+        name: "王先生", gender: "男", age: "38", occupation: "台電工程師", marital: "已婚",
+        children: "2", workIncome: "月薪 8 萬", investmentIncome: "每月 5,000",
+        mortgage: "每月 2 萬", carLoan: "", expenses: "", insurance: "",
+        visit: "最近在聊小孩教育費用，覺得壓力很大，希望未來不要造成孩子負擔。"
+      };
+      Object.entries(sample).forEach(([key, value]) => form.elements[key].value = value);
+      showToast("已填入主管模式範例");
+    });
+
+    $("#clearBtn").addEventListener("click", () => {
+      form.reset();
+      results.classList.remove("visible");
+      resultsGrid.innerHTML = "";
+      latestAnalysis = null;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast("已清除資料");
+    });
+
+    $("#copyBtn").addEventListener("click", async () => {
+      if (!latestAnalysis) return;
+      const text = buildCopyText(latestAnalysis.data, latestAnalysis.analysis);
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        const copied = document.execCommand("copy");
+        if (!copied && navigator.clipboard) await navigator.clipboard.writeText(text);
+        showToast("分析結果已複製");
+      } catch {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("分析結果已複製");
+        } catch {
+          showToast("瀏覽器限制複製，請手動選取內容");
+        }
+      } finally {
+        textarea.remove();
+      }
+    });
+  </script>
+</body>
+</html>
